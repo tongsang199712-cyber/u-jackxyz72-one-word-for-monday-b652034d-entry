@@ -3,7 +3,23 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+// Why this word: start + day, built the way Sunday is sun + day,
+// so it reads as a weekday name rather than a mood or a joke. It is
+// brisk, says itself in one breath, and drops into every sentence
+// Monday goes in: "See you Startday", "Startday morning".
 const WORD = "Startday";
+
+// Validate before writing, so a bad word fails fast and never
+// leaves a stale or invalid file behind in the output directory.
+if (WORD.length < 1 || WORD.length > 20) {
+  throw new Error(`word is ${WORD.length} characters, must be 1-20`);
+}
+if (/\s/.test(WORD)) throw new Error("word must contain no whitespace");
+// A weekday name reads as one name: letters only, no digits,
+// punctuation or hyphens that would split it into pieces.
+if (/[^A-Za-z]/.test(WORD)) {
+  throw new Error("word must contain letters only");
+}
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
@@ -12,8 +28,4 @@ writeFileSync(outPath, WORD, "utf8");
 
 const back = readFileSync(outPath, "utf8");
 if (back !== WORD) throw new Error("read-back mismatch");
-if (WORD.length < 1 || WORD.length > 20) {
-  throw new Error(`word is ${WORD.length} characters, must be 1-20`);
-}
-if (/\s/.test(WORD)) throw new Error("word must contain no whitespace");
 console.log(`wrote ${WORD.length} characters to ${outPath}`);
