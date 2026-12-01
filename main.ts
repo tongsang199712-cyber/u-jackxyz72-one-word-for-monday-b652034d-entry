@@ -20,6 +20,11 @@ if (/\s/.test(WORD)) throw new Error("word must contain no whitespace");
 if (/[^A-Za-z]/.test(WORD)) {
   throw new Error("word must contain letters only");
 }
+// Capitalised like a weekday: the first letter is uppercase and the
+// rest are lowercase, so "Startday" never drifts into "startday".
+if (WORD[0] !== WORD[0].toUpperCase() || WORD.slice(1) !== WORD.slice(1).toLowerCase()) {
+  throw new Error("word must be capitalised like a weekday name");
+}
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
